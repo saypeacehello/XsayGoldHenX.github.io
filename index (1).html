@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <title>PS4 GoldHEN Host</title>
+  <style>
+    :root { color-scheme: dark; --blue:#19a7ff; --cyan:#63e3ff; --panel:#101f35; }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+      font-family:Arial,Helvetica,sans-serif; color:#eef7ff;
+      background: radial-gradient(ellipse at 50% 0%, #123e69 0%, #071426 52%, #030811 100%);
+    }
+    .wrap { width:min(760px,100%); }
+    header { text-align:center; margin-bottom:28px; }
+    .brand { color:var(--cyan); letter-spacing:.28em; font-size:.78rem; font-weight:700; }
+    h1 { margin:12px 0 8px; font-size:clamp(2rem,7vw,3.7rem); letter-spacing:.04em; }
+    .sub { color:#a9bfd5; line-height:1.55; }
+    .card {
+      background:linear-gradient(145deg,rgba(20,43,69,.96),rgba(7,19,34,.97));
+      border:1px solid rgba(99,227,255,.25); border-radius:22px; padding:clamp(22px,5vw,38px);
+      box-shadow:0 20px 70px #0008, inset 0 1px #ffffff12;
+    }
+    .firmware { display:inline-flex; gap:9px; align-items:center; padding:9px 13px;
+      border:1px solid #2a5a7c; border-radius:999px; color:#c8edff; background:#0b2942; font-size:.9rem; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#ffc857; box-shadow:0 0 12px #ffc857; }
+    .button {
+      display:block; width:100%; margin:28px 0 16px; padding:20px 16px; border:0; border-radius:14px;
+      color:#00101d; background:linear-gradient(100deg,#36baff,#7beaff);
+      font-size:1.12rem; font-weight:900; letter-spacing:.09em; cursor:pointer;
+      box-shadow:0 8px 28px #19a7ff44; transition:transform .15s,filter .15s;
+    }
+    .button:hover { transform:translateY(-2px); filter:brightness(1.08); }
+    .button:active { transform:translateY(0); }
+    .button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .status { min-height:48px; padding:14px 15px; border-radius:10px; background:#061321;
+      border:1px solid #1c3b55; color:#b9d1e5; line-height:1.5; }
+    .hint { margin:18px 0 0; color:#91a9bf; font-size:.88rem; line-height:1.6; }
+    details { margin-top:22px; border-top:1px solid #294158; padding-top:18px; }
+    summary { cursor:pointer; color:#aeeaff; font-weight:700; }
+    label { display:block; margin:15px 0 7px; color:#c4d9e9; font-size:.9rem; }
+    input { width:100%; padding:12px; border-radius:9px; border:1px solid #35516b;
+      background:#061321; color:white; }
+    .small { color:#829bb2; font-size:.82rem; line-height:1.5; }
+    footer { text-align:center; color:#718ba3; font-size:.8rem; margin-top:22px; }
+    a { color:#72dfff; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">PLAYSTATION 4 · HOMEBREW</div>
+      <h1>GoldHEN Host</h1>
+      <div class="sub">Pannello web per la procedura di attivazione<br>Firmware selezionato: 14.04</div>
+    </header>
+
+    <section class="card">
+      <div class="firmware"><span class="dot"></span> Firmware 14.04 · configurazione manuale</div>
+      <button class="button" id="launch">AVVIA PROCEDURA GOLDHEN</button>
+      <div class="status" id="status" role="status" aria-live="polite">
+        Host community preimpostato. Verifica compatibilità e provenienza prima di avviare.
+      </div>
+      <p class="hint">
+        Questa pagina apre un host community esterno preimpostato, non ospita direttamente exploit o payload.
+        Il progetto collegato dichiara GoldHEN v2.4b19 per firmware 14.04, ma segnala che il percorso 14.04
+        non è stato ancora verificato su console fisiche dal maintainer. Su PS4 Pro 14.04 sono riportate
+        limitazioni. Leggi il README e verifica gli aggiornamenti prima di avviare.
+      </p>
+
+      <details>
+        <summary>Configurazione dell'host compatibile</summary>
+        <label for="host">URL completo dell'host / exploit page</label>
+        <input id="host" type="url" placeholder="https://esempio-host.example/">
+        <p class="small">
+          Inserisci solo un indirizzo ottenuto da una fonte che ritieni affidabile.
+          L'indirizzo viene salvato esclusivamente nel browser tramite localStorage.
+          Non inserire qui password o dati personali.
+        </p>
+        <button class="button" id="save" style="margin:14px 0 0;padding:13px;font-size:.92rem">
+          SALVA INDIRIZZO
+        </button>
+      </details>
+    </section>
+
+    <footer>
+      Progetto non ufficiale · Non affiliato a Sony o ai creatori di GoldHEN.
+      Usa solo file e host di cui hai verificato provenienza e compatibilità.
+    </footer>
+  </main>
+
+  <script>
+    const hostInput = document.getElementById('host');
+    const statusBox = document.getElementById('status');
+    const launchButton = document.getElementById('launch');
+
+    const defaultHost = 'https://patnawa.github.io/GoldhenPS4/';
+    const savedHost = localStorage.getItem('goldhenHost');
+    hostInput.value = savedHost || defaultHost;
+
+    document.getElementById('save').addEventListener('click', () => {
+      const value = hostInput.value.trim();
+      try {
+        const parsed = new URL(value);
+        if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error();
+        localStorage.setItem('goldhenHost', parsed.href);
+        statusBox.textContent = 'Indirizzo salvato. Controlla che sia compatibile con PS4 firmware 14.04 prima di procedere.';
+      } catch {
+        statusBox.textContent = 'Inserisci un URL valido che inizi con https:// o http://.';
+      }
+    });
+
+    launchButton.addEventListener('click', () => {
+      const value = localStorage.getItem('goldhenHost');
+      if (!value) {
+        statusBox.textContent = 'Prima configura e salva l’URL del tuo host compatibile.';
+        hostInput.focus();
+        return;
+      }
+      statusBox.textContent = 'Apertura dell’host configurato in una nuova scheda. Segui solo le istruzioni mostrate dalla fonte verificata.';
+      window.open(value, '_blank', 'noopener,noreferrer');
+    });
+  </script>
+</body>
+</html>
